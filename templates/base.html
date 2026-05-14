@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AuraCV - Smart AI Resume Builder{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // Apply theme immediately to prevent flash
+        if(localStorage.getItem('auracv_theme') === 'dark') {
+            document.documentElement.classList.add('dark-theme');
+            // We use documentElement here, but later sync it to body
+        }
+    </script>
+</head>
+<body class="">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-sparkles"></i> AuraCV
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="#features">Features</a>
+                <a href="/login" class="btn btn-secondary">Log In</a>
+                <a href="/login" class="btn btn-primary">Get Started Free</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3><i class="fa-solid fa-sparkles"></i> AuraCV</h3>
+                <p>Smart Resumes. Better Jobs. Built with Free AI.</p>
+            </div>
+            <div class="footer-links">
+                <a href="/privacy">Privacy</a>
+                <a href="/terms">Terms</a>
+                <a href="/contact">Contact</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AuraCV. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- AI Side Panel -->
+    <div id="ai-floating-widget" style="position: fixed; bottom: 30px; right: 30px; z-index: 1000;">
+        <button id="ai-widget-toggle" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; box-shadow: var(--shadow-lg); cursor: pointer; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; transition: var(--transition);">
+            <i class="fa-solid fa-robot"></i>
+        </button>
+    </div>
+
+    <!-- The Side Panel -->
+    <div id="ai-side-panel" style="position: fixed; top: 0; right: -400px; width: 400px; height: 100vh; background: var(--white); box-shadow: -5px 0 25px rgba(0,0,0,0.1); z-index: 1001; transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column;">
+        <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.8rem;">
+                <i class="fa-solid fa-robot" style="font-size: 1.5rem;"></i>
+                <div>
+                    <h3 style="color: white; margin: 0; font-size: 1.1rem;">Aura AI Assistant</h3>
+                    <span style="font-size: 0.8rem; opacity: 0.8;">Powered by Gemini</span>
+                </div>
+            </div>
+            <button id="ai-panel-close" style="background: rgba(255,255,255,0.2); border: none; width: 32px; height: 32px; border-radius: 50%; color: white; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div style="padding: 1rem; border-bottom: 1px solid var(--gray-light); display: flex; gap: 0.5rem; overflow-x: auto;">
+            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; white-space: nowrap; border-radius: var(--radius-full);" onclick="quickPrompt('Suggest Action Verbs')">Action Verbs</button>
+            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; white-space: nowrap; border-radius: var(--radius-full);" onclick="quickPrompt('Check Grammar')">Check Grammar</button>
+            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; white-space: nowrap; border-radius: var(--radius-full);" onclick="quickPrompt('Optimize for ATS')">Optimize ATS</button>
+        </div>
+
+        <div id="ai-chat-history" style="flex: 1; overflow-y: auto; padding: 1.5rem; background: var(--light); display: flex; flex-direction: column; gap: 1rem;">
+            <div style="background: var(--white); padding: 1rem; border-radius: var(--radius-lg); border-top-left-radius: 0; box-shadow: var(--shadow-sm); align-self: flex-start; max-width: 85%;">
+                <p style="margin: 0; font-size: 0.95rem; line-height: 1.5;">Hi there! I'm Aura, your AI career coach. How can I help you improve your resume today?</p>
+            </div>
+        </div>
+
+        <div style="padding: 1.5rem; background: var(--white); border-top: 1px solid var(--gray-light);">
+            <div style="display: flex; gap: 0.8rem; background: var(--light); padding: 0.5rem; border-radius: var(--radius-full); border: 1px solid var(--gray-light);">
+                <input type="text" id="ai-chat-input" placeholder="Ask me anything..." style="flex: 1; background: transparent; border: none; outline: none; padding: 0.5rem 1rem; font-size: 0.95rem;">
+                <button id="ai-chat-send" style="width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Check Auth State Global
+        function checkAuth() {
+            // Apply theme to body
+            if(localStorage.getItem('auracv_theme') === 'dark') {
+                document.body.classList.add('dark-theme');
+            }
+            
+            const userStr = localStorage.getItem('auracv_user');
+            const path = window.location.pathname;
+            const publicPaths = ['/', '/login', '/privacy', '/terms', '/contact'];
+            
+            // If on a private path and not logged in, redirect
+            if(!userStr && !publicPaths.includes(path)) {
+                window.location.href = '/login';
+            }
+            
+            // Update Navbar if logged in
+            if(userStr) {
+                const navLinks = document.querySelector('.nav-links');
+                if(navLinks && path === '/') {
+                    navLinks.innerHTML = `
+                        <a href="/dashboard" class="btn btn-primary"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+                        <a href="#" onclick="logout(); return false;" class="btn btn-secondary">Sign Out</a>
+                    `;
+                }
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('auracv_user');
+            window.location.href = '/';
+        }
+        
+        document.addEventListener('DOMContentLoaded', checkAuth);
+
+        // AI Widget Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('ai-widget-toggle');
+            const panel = document.getElementById('ai-side-panel');
+            const close = document.getElementById('ai-panel-close');
+            const send = document.getElementById('ai-chat-send');
+            const input = document.getElementById('ai-chat-input');
+            const history = document.getElementById('ai-chat-history');
+            
+            toggle.addEventListener('click', () => {
+                panel.style.right = panel.style.right === '0px' ? '-400px' : '0px';
+                if(panel.style.right === '0px') input.focus();
+            });
+            
+            close.addEventListener('click', () => {
+                panel.style.right = '-400px';
+            });
+            
+            // Expose quickPrompt globally
+            window.quickPrompt = function(promptText) {
+                input.value = promptText;
+                send.click();
+            };
+            
+            send.addEventListener('click', () => {
+                const text = input.value.trim();
+                if(!text) return;
+                
+                // Add user message
+                history.innerHTML += `
+                    <div style="background: var(--primary); color: white; padding: 1rem; border-radius: var(--radius-lg); border-top-right-radius: 0; align-self: flex-end; max-width: 85%; font-size: 0.95rem; line-height: 1.5; box-shadow: var(--shadow-sm);">
+                        ${text}
+                    </div>
+                `;
+                input.value = '';
+                history.scrollTop = history.scrollHeight;
+                
+                // Add loading indicator
+                const loadingId = 'loading-' + Date.now();
+                history.innerHTML += `
+                    <div id="${loadingId}" style="background: var(--white); padding: 1rem; border-radius: var(--radius-lg); border-top-left-radius: 0; box-shadow: var(--shadow-sm); align-self: flex-start; max-width: 85%;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="color: var(--primary);"></i> Thinking...
+                    </div>
+                `;
+                history.scrollTop = history.scrollHeight;
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    document.getElementById(loadingId).remove();
+                    
+                    const responses = [
+                        "That's a great question! For a software engineering role, make sure to emphasize your impact using metrics.",
+                        "Instead of 'responsible for', try using stronger action verbs like **Architected**, **Spearheaded**, or **Optimized**.",
+                        "Your summary is looking strong, but you could add a sentence about your passion for continuous learning. Let me know if you want me to draft one!",
+                        "I've checked your grammar and everything looks clean. Consider breaking down your longest bullet point into two separate achievements."
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    
+                    history.innerHTML += `
+                        <div style="background: var(--white); padding: 1rem; border-radius: var(--radius-lg); border-top-left-radius: 0; box-shadow: var(--shadow-sm); align-self: flex-start; max-width: 85%;">
+                            <p style="margin: 0; font-size: 0.95rem; line-height: 1.5;">${randomResponse}</p>
+                        </div>
+                    `;
+                    history.scrollTop = history.scrollHeight;
+                }, 1500);
+            });
+            
+            input.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') send.click();
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

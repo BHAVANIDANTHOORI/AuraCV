@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy - AuraCV{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 800px; margin: 4rem auto; padding: 3rem 2rem; background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--gray-light);">
+    <a href="javascript:history.back()" class="btn btn-secondary" style="margin-bottom: 2rem; padding: 0.5rem 1rem;"><i class="fa-solid fa-arrow-left"></i> Go Back</a>
+    
+    <div style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--dark);">Privacy Policy</h1>
+        <p style="color: var(--gray); font-size: 1.1rem;">Last updated: May 2026</p>
+    </div>
+
+    <div style="color: #444; line-height: 1.8; font-size: 1.05rem;">
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--dark);">1. Information We Collect</h2>
+        <p>At AuraCV, we collect information to provide better services to all our users. We collect information in the following ways:</p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 1rem;">
+            <li><strong>Information you give us:</strong> For example, our services require you to sign up for an AuraCV account. When you do, we'll ask for personal information, like your name, email address, and professional details.</li>
+            <li><strong>Information we get from your use of our services:</strong> We collect information about the services that you use and how you use them, like when you visit different parts of our application or generate a resume.</li>
+        </ul>
+
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--dark);">2. How We Use Information</h2>
+        <p>We use the information we collect from all of our services to provide, maintain, protect and improve them, to develop new ones, and to protect AuraCV and our users. We also use this information to offer you tailored content – like giving you more relevant search results and AI suggestions.</p>
+
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--dark);">3. AI and Data Processing</h2>
+        <p>Our core feature involves using AI (via OpenAI/Gemini APIs) to optimize your resume. Please note that the data you input into the resume builder may be sent to these third-party providers strictly for the purpose of generating the requested content. We do not use your personal data to train public AI models.</p>
+
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--dark);">4. Data Security</h2>
+        <p>We work hard to protect AuraCV and our users from unauthorized access to or unauthorized alteration, disclosure or destruction of information we hold. We use modern encryption and secure server practices (via Supabase).</p>
+
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--dark);">5. Contact Us</h2>
+        <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:privacy@auracv.com" style="color: var(--primary); text-decoration: none;">privacy@auracv.com</a>.</p>
+    </div>
+</div>
+{% endblock %}

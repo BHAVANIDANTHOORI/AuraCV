@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Help Center - AuraCV{% endblock %}
+
+{% block content %}
+<style>
+.help-hero { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 4rem 2rem; text-align: center; color: white; border-radius: var(--radius-lg); margin-bottom: 3rem; }
+.help-search { max-width: 600px; margin: 2rem auto 0; position: relative; }
+.help-search input { width: 100%; padding: 1rem 1rem 1rem 3rem; border-radius: var(--radius-full); border: none; font-size: 1.1rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); outline: none; }
+.help-search i { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--gray); }
+
+.help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto 4rem; padding: 0 1rem; }
+.help-card { background: var(--white); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--gray-light); box-shadow: var(--shadow-sm); transition: var(--transition); text-decoration: none; color: inherit; display: block; }
+.help-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+.help-icon { width: 50px; height: 50px; border-radius: 12px; background: rgba(79, 70, 229, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.5rem; }
+.help-card h3 { margin-bottom: 0.5rem; color: var(--dark); font-size: 1.25rem; }
+.help-card p { color: var(--gray); font-size: 0.95rem; line-height: 1.6; }
+</style>
+
+<div class="fade-in" style="max-width: 1200px; margin: 2rem auto;">
+    <a href="javascript:history.back()" class="btn btn-secondary" style="margin-bottom: 1rem; margin-left: 1rem; padding: 0.5rem 1rem;"><i class="fa-solid fa-arrow-left"></i> Go Back</a>
+    
+    <div class="help-hero">
+        <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">How can we help you?</h1>
+        <p style="font-size: 1.1rem; opacity: 0.9;">Search our knowledge base or browse categories below.</p>
+        <div class="help-search">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" placeholder="Search for articles, guides, or tutorials...">
+        </div>
+    </div>
+
+    <div class="help-grid">
+        <a href="/faq" class="help-card">
+            <div class="help-icon"><i class="fa-solid fa-rocket"></i></div>
+            <h3>Getting Started</h3>
+            <p>Learn the basics of AuraCV. Create your account, build your first resume, and navigate the dashboard.</p>
+        </a>
+        
+        <a href="#" class="help-card" onclick="showToast('Guide coming soon!', 'info'); return false;">
+            <div class="help-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3>Using AI Features</h3>
+            <p>Discover how to leverage our AI to write summaries, optimize bullet points, and generate cover letters.</p>
+        </a>
+        
+        <a href="#" class="help-card" onclick="showToast('Guide coming soon!', 'info'); return false;">
+            <div class="help-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <h3>ATS Optimization</h3>
+            <p>Understand how the ATS Matcher works and learn strategies to beat automated screening systems.</p>
+        </a>
+        
+        <a href="#" class="help-card" onclick="showToast('Guide coming soon!', 'info'); return false;">
+            <div class="help-icon"><i class="fa-solid fa-file-pdf"></i></div>
+            <h3>Export & Formatting</h3>
+            <p>Troubleshoot PDF exports, customize template styling, and ensure your resume looks perfect on any device.</p>
+        </a>
+        
+        <a href="/settings" class="help-card">
+            <div class="help-icon"><i class="fa-solid fa-gear"></i></div>
+            <h3>Account Settings</h3>
+            <p>Manage your profile details, update your email, change passwords, and configure your app preferences.</p>
+        </a>
+        
+        <a href="/contact" class="help-card">
+            <div class="help-icon"><i class="fa-solid fa-life-ring"></i></div>
+            <h3>Contact Support</h3>
+            <p>Need human assistance? Reach out to our support team for personalized help with your account.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

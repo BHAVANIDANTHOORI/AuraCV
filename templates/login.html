@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - AuraCV{% endblock %}
+
+{% block content %}
+<style>
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 200px);
+    padding: 2rem;
+}
+
+.auth-card {
+    background: var(--white);
+    padding: 3rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid var(--gray-light);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-header h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-header p {
+    color: var(--gray);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--gray-light);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: var(--gray);
+}
+
+.auth-switch a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: var(--gray);
+}
+
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--gray-light);
+}
+
+.divider::before {
+    margin-right: .5em;
+}
+
+.divider::after {
+    margin-left: .5em;
+}
+
+/* Demo Note */
+.demo-note {
+    background-color: rgba(6, 182, 212, 0.1);
+    color: var(--cyan);
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+</style>
+
+<div class="auth-container fade-in">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p>Sign in to continue to AuraCV</p>
+        </div>
+        
+        <div class="demo-note">
+            <i class="fa-solid fa-info-circle"></i> For this demo, you can enter any email and password to access the dashboard.
+        </div>
+
+        <form id="authForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+        
+        <div class="auth-switch">
+            Don't have an account? <a href="#" onclick="toggleAuthMode(event)">Sign Up</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isLogin = true;
+    
+    function toggleAuthMode(e) {
+        e.preventDefault();
+        isLogin = !isLogin;
+        
+        const headerH2 = document.querySelector('.auth-header h2');
+        const headerP = document.querySelector('.auth-header p');
+        const submitBtn = document.querySelector('button[type="submit"]');
+        const switchText = document.querySelector('.auth-switch');
+        
+        if (isLogin) {
+            headerH2.textContent = 'Welcome Back';
+            headerP.textContent = 'Sign in to continue to AuraCV';
+            submitBtn.textContent = 'Sign In';
+            switchText.innerHTML = 'Don\'t have an account? <a href="#" onclick="toggleAuthMode(event)">Sign Up</a>';
+        } else {
+            headerH2.textContent = 'Create Account';
+            headerP.textContent = 'Start building your free resume today';
+            submitBtn.textContent = 'Sign Up';
+            switchText.innerHTML = 'Already have an account? <a href="#" onclick="toggleAuthMode(event)">Sign In</a>';
+        }
+    }
+    
+    function handleLogin(e) {
+        e.preventDefault();
+        const btn = document.querySelector('button[type="submit"]');
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        // Simulate network request
+        setTimeout(() => {
+            // Mock user creation/login
+            const user = {
+                email: email,
+                name: email.split('@')[0],
+                title: 'Professional'
+            };
+            
+            // Auto-generate resume if signing up
+            if(!isLogin) {
+                const initialResume = {
+                    id: 'res_' + Math.random().toString(36).substr(2, 9),
+                    title: 'My First Resume',
+                    updatedAt: new Date().toISOString(),
+                    score: 0
+                };
+                localStorage.setItem('auracv_resumes', JSON.stringify([initialResume]));
+            }
+            
+            localStorage.setItem('auracv_user', JSON.stringify(user));
+            window.location.href = '/dashboard';
+        }, 1000);
+    }
+</script>
+{% endblock %}

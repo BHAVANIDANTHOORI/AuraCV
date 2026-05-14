@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}404 Not Found - AuraCV{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; text-align: center; padding: 2rem;">
+    <div style="font-size: 8rem; color: var(--primary); font-weight: 800; line-height: 1; margin-bottom: 1rem; opacity: 0.2;">404</div>
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Page Not Found</h1>
+    <p style="color: var(--gray); font-size: 1.1rem; max-width: 500px; margin-bottom: 2rem;">
+        Oops! The page you're looking for doesn't exist. It might have been moved, or you may have mistyped the URL.
+    </p>
+    <a href="/dashboard" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+        <i class="fa-solid fa-house" style="margin-right: 0.5rem;"></i> Back to Dashboard
+    </a>
+</div>
+{% endblock %}

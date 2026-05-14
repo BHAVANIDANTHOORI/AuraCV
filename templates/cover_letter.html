@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}Cover Letter Builder - AuraCV{% endblock %}
+
+{% block content %}
+<style>
+/* Builder Layout */
+.builder-container {
+    display: flex;
+    height: calc(100vh - 70px);
+    overflow: hidden;
+}
+
+/* Sidebar/Editor Area */
+.editor-pane {
+    width: 45%;
+    background: var(--white);
+    border-right: 1px solid var(--gray-light);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.editor-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--white);
+    z-index: 10;
+}
+
+.editor-title {
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.editor-title input {
+    border: none;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--dark);
+    background: transparent;
+    border-bottom: 1px dashed transparent;
+    transition: var(--transition);
+}
+
+.editor-title input:hover, .editor-title input:focus {
+    border-bottom-color: var(--primary);
+    outline: none;
+}
+
+.editor-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+}
+
+/* Accordion sections */
+.section-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.section-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+.section-header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(243, 244, 246, 0.5);
+    cursor: pointer;
+    user-select: none;
+}
+
+.section-header h3 {
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-header i.toggle-icon {
+    transition: transform 0.3s ease;
+}
+
+.section-card.active .section-header i.toggle-icon {
+    transform: rotate(180deg);
+}
+
+.section-body {
+    padding: 1.25rem;
+    display: none;
+}
+
+.section-card.active .section-body {
+    display: block;
+}
+
+/* Form Groups in Builder */
+.builder-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.builder-form-group {
+    margin-bottom: 1rem;
+}
+
+.builder-form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 0.4rem;
+}
+
+.builder-form-control {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--gray-light);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.builder-form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+}
+
+textarea.builder-form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* AI Generate Box */
+.ai-generate-box {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(147, 51, 234, 0.05));
+    border: 1px dashed var(--primary);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.ai-generate-box p {
+    font-size: 0.9rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+}
+
+/* Preview Pane */
+.preview-pane {
+    flex: 1;
+    background: #525659;
+    padding: 2rem;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+}
+
+.resume-paper {
+    background: white;
+    width: 8.5in;
+    min-height: 11in;
+    box-shadow: var(--shadow-lg);
+    padding: 1in;
+    transform-origin: top center;
+}
+
+/* Template Styles */
+#cover-letter-preview {
+    font-family: 'Inter', sans-serif;
+    color: #333;
+    line-height: 1.6;
+    font-size: 11pt;
+}
+
+.cl-header {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 1rem;
+}
+
+.cl-name {
+    font-size: 24pt;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 0.5rem;
+}
+
+.cl-contact {
+    color: #555;
+    font-size: 10pt;
+}
+
+.cl-date {
+    margin-bottom: 1.5rem;
+}
+
+.cl-recipient {
+    margin-bottom: 2rem;
+}
+
+.cl-salutation {
+    margin-bottom: 1rem;
+}
+
+.cl-body {
+    white-space: pre-wrap;
+    margin-bottom: 2rem;
+}
+
+.cl-signoff {
+    margin-bottom: 3rem;
+}
+</style>
+
+<div class="builder-container fade-in">
+    <!-- Editor Pane -->
+    <div class="editor-pane">
+        <div class="editor-header">
+            <div class="editor-title">
+                <input type="text" id="clName" value="Cover Letter - Google">
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary" onclick="showToast('Saved successfully!')"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+                <button class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-download"></i> Export</button>
+            </div>
+        </div>
+        
+        <div class="editor-content">
+
+            <!-- AI Generate -->
+            <div class="ai-generate-box">
+                <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Generate with AI</h3>
+                <p>Paste the job description and let AI write a highly targeted cover letter based on your resume profile.</p>
+                <div class="builder-form-group" style="text-align: left;">
+                    <textarea class="builder-form-control" id="ai-jd" placeholder="Paste job description here..."></textarea>
+                </div>
+                <button class="btn btn-primary" id="btn-generate-cl" onclick="generateCoverLetter()" style="width: 100%;">Generate Cover Letter</button>
+            </div>
+            
+            <!-- Sender Info -->
+            <div class="section-card active">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3><i class="fa-solid fa-user"></i> Your Details</h3>
+                    <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="section-body">
+                    <div class="builder-form-row">
+                        <div class="builder-form-group">
+                            <label>Full Name</label>
+                            <input type="text" class="builder-form-control" id="sender-name" value="John Doe" oninput="updatePreview()">
+                        </div>
+                        <div class="builder-form-group">
+                            <label>Email</label>
+                            <input type="email" class="builder-form-control" id="sender-email" value="john.doe@example.com" oninput="updatePreview()">
+                        </div>
+                    </div>
+                    <div class="builder-form-row">
+                        <div class="builder-form-group">
+                            <label>Phone</label>
+                            <input type="text" class="builder-form-control" id="sender-phone" value="+1 234 567 890" oninput="updatePreview()">
+                        </div>
+                        <div class="builder-form-group">
+                            <label>Location</label>
+                            <input type="text" class="builder-form-control" id="sender-location" value="San Francisco, CA" oninput="updatePreview()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipient Info -->
+            <div class="section-card">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3><i class="fa-solid fa-building"></i> Employer Details</h3>
+                    <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="section-body">
+                    <div class="builder-form-group">
+                        <label>Date</label>
+                        <input type="text" class="builder-form-control" id="letter-date" value="May 10, 2026" oninput="updatePreview()">
+                    </div>
+                    <div class="builder-form-group">
+                        <label>Hiring Manager Name</label>
+                        <input type="text" class="builder-form-control" id="recipient-name" value="Hiring Manager" oninput="updatePreview()">
+                    </div>
+                    <div class="builder-form-group">
+                        <label>Company Name</label>
+                        <input type="text" class="builder-form-control" id="recipient-company" value="Google" oninput="updatePreview()">
+                    </div>
+                    <div class="builder-form-group">
+                        <label>Company Address</label>
+                        <input type="text" class="builder-form-control" id="recipient-address" value="1600 Amphitheatre Parkway, Mountain View, CA" oninput="updatePreview()">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Letter Content -->
+            <div class="section-card active">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <h3><i class="fa-solid fa-envelope-open-text"></i> Letter Content</h3>
+                    <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                </div>
+                <div class="section-body">
+                    <div class="builder-form-group">
+                        <label>Salutation</label>
+                        <input type="text" class="builder-form-control" id="letter-salutation" value="Dear Hiring Manager," oninput="updatePreview()">
+                    </div>
+                    <div class="builder-form-group">
+                        <label>Body</label>
+                        <textarea class="builder-form-control" id="letter-body" oninput="updatePreview()" style="min-height: 250px;">I am writing to express my interest in the Software Engineer position at Google. With my background in building scalable web applications and my passion for innovative technology, I am confident in my ability to contribute effectively to your team.
+
+During my previous role, I successfully improved API response times by 30% and mentored junior developers, demonstrating both technical proficiency and leadership capabilities. I am particularly drawn to Google's commitment to open-source software and would be thrilled to bring my expertise in Python and JavaScript to your projects.
+
+Thank you for considering my application. I have attached my resume for your review and look forward to the possibility of discussing this exciting opportunity with you.</textarea>
+                    </div>
+                    <div class="builder-form-group">
+                        <label>Sign-off</label>
+                        <input type="text" class="builder-form-control" id="letter-signoff" value="Sincerely," oninput="updatePreview()">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <!-- Preview Pane -->
+    <div class="preview-pane">
+        <div class="resume-paper" id="resume-paper">
+            <div id="cover-letter-preview">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include html2pdf.js for exporting -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', updatePreview);
+
+function toggleSection(element) {
+    const card = element.parentElement;
+    card.classList.toggle('active');
+}
+
+function updatePreview() {
+    const sName = document.getElementById('sender-name').value;
+    const sEmail = document.getElementById('sender-email').value;
+    const sPhone = document.getElementById('sender-phone').value;
+    const sLoc = document.getElementById('sender-location').value;
+
+    const lDate = document.getElementById('letter-date').value;
+    const rName = document.getElementById('recipient-name').value;
+    const rComp = document.getElementById('recipient-company').value;
+    const rAddr = document.getElementById('recipient-address').value;
+
+    const salutation = document.getElementById('letter-salutation').value;
+    const body = document.getElementById('letter-body').value;
+    const signoff = document.getElementById('letter-signoff').value;
+
+    const contactParts = [];
+    if(sEmail) contactParts.push(sEmail);
+    if(sPhone) contactParts.push(sPhone);
+    if(sLoc) contactParts.push(sLoc);
+
+    const html = `
+        <div class="cl-header">
+            <div class="cl-name">${sName}</div>
+            <div class="cl-contact">${contactParts.join(' • ')}</div>
+        </div>
+        
+        <div class="cl-date">${lDate}</div>
+        
+        <div class="cl-recipient">
+            ${rName ? `<div><strong>${rName}</strong></div>` : ''}
+            ${rComp ? `<div>${rComp}</div>` : ''}
+            ${rAddr ? `<div>${rAddr}</div>` : ''}
+        </div>
+        
+        <div class="cl-salutation">${salutation}</div>
+        
+        <div class="cl-body">${body}</div>
+        
+        <div class="cl-signoff">
+            <div style="margin-bottom: 2rem;">${signoff}</div>
+            <strong>${sName}</strong>
+        </div>
+    `;
+
+    document.getElementById('cover-letter-preview').innerHTML = html;
+}
+
+function generateCoverLetter() {
+    const btn = document.getElementById('btn-generate-cl');
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+    btn.disabled = true;
+
+    // Simulate API call to Gemini
+    setTimeout(() => {
+        btn.innerHTML = 'Generate Cover Letter';
+        btn.disabled = false;
+        
+        document.getElementById('letter-body').value = "I am writing to formally apply for the open position at your company as advertised. My background closely aligns with the requirements you are seeking, particularly my skills in modern web development.\n\nIn my previous roles, I have consistently delivered high-quality software solutions and collaborated effectively across cross-functional teams. I am confident that my technical expertise and proactive mindset will make a significant impact on your upcoming projects.\n\nThank you for considering my application. I look forward to discussing how my skills and experiences can benefit your team.";
+        
+        updatePreview();
+        
+        if(typeof showToast === 'function') {
+            showToast('Cover letter generated with AI!', 'success');
+        }
+    }, 2000);
+}
+
+function exportPDF() {
+    const element = document.getElementById('resume-paper');
+    element.style.boxShadow = 'none';
+    element.style.transform = 'none';
+    
+    const opt = {
+        margin:       0,
+        filename:     'cover_letter.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+
+    if(typeof showToast === 'function') {
+        showToast('Generating PDF...', 'info');
+    }
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        element.style.boxShadow = '';
+    });
+}
+</script>
+{% endblock %}

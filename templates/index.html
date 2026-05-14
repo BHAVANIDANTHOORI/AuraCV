@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+/* Hero Section */
+.hero {
+    padding: 6rem 2rem;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+}
+
+.hero p {
+    font-size: 1.25rem;
+    color: var(--gray);
+    margin-bottom: 2.5rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 4rem;
+}
+
+.hero-cta .btn {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* Features Section */
+.features {
+    padding: 5rem 2rem;
+    background-color: var(--white);
+}
+
+.features-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-title h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.section-title p {
+    color: var(--gray);
+    font-size: 1.1rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: var(--light);
+    padding: 2.5rem;
+    border-radius: var(--radius-lg);
+    transition: var(--transition);
+    border: 1px solid var(--gray-light);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 1.5rem;
+}
+
+.feature-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card p {
+    color: var(--gray);
+}
+
+/* Dashboard Preview Image Area */
+.preview-section {
+    max-width: 1000px;
+    margin: 0 auto 5rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background: var(--white);
+    padding: 1rem;
+    border: 1px solid var(--gray-light);
+}
+
+.preview-mockup {
+    width: 100%;
+    height: 500px;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray);
+    font-size: 1.2rem;
+    border: 1px dashed var(--gray-light);
+}
+</style>
+
+<div class="hero fade-in">
+    <h1><span class="text-gradient">Smart Resumes.</span> Better Jobs.<br>Built with Free AI.</h1>
+    <p>Create professional, ATS-friendly resumes in minutes. Let our AI optimize your content to help you land your dream job.</p>
+    <div class="hero-cta">
+        <a href="/login" class="btn btn-primary">Build Your Resume Free <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="#features" class="btn btn-secondary">Learn More</a>
+    </div>
+</div>
+
+<div class="preview-section fade-in" style="animation-delay: 0.2s;">
+    <img src="{{ url_for('static', filename='images/dashboard_mockup.png') }}" alt="AuraCV Dashboard Preview" style="width: 100%; display: block; border-radius: var(--radius-md);">
+</div>
+
+<div id="features" class="features">
+    <div class="features-container">
+        <div class="section-title">
+            <h2>Why Choose AuraCV?</h2>
+            <p>Everything you need to create a winning resume, absolutely free.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <i class="fa-solid fa-wand-magic-sparkles feature-icon"></i>
+                <h3>AI-Powered Writing</h3>
+                <p>Stuck on what to write? Our AI will suggest action verbs, fix grammar, and write powerful bullet points tailored to your industry.</p>
+            </div>
+            <div class="feature-card fade-in" style="animation-delay: 0.1s;">
+                <i class="fa-solid fa-robot feature-icon"></i>
+                <h3>ATS Optimizer</h3>
+                <p>We analyze your resume against job descriptions to ensure it passes the Applicant Tracking System and reaches human eyes.</p>
+            </div>
+            <div class="feature-card fade-in" style="animation-delay: 0.2s;">
+                <i class="fa-solid fa-file-pdf feature-icon"></i>
+                <h3>Clean, Modern Export</h3>
+                <p>Download your resume as a clean, professionally formatted PDF that looks great and is easily readable by software.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // If logged in, change CTA button
+    document.addEventListener('DOMContentLoaded', () => {
+        const userStr = localStorage.getItem('auracv_user');
+        if(userStr) {
+            const btnPrimary = document.querySelector('.hero-cta .btn-primary');
+            if(btnPrimary) {
+                btnPrimary.innerHTML = 'Go to Dashboard <i class="fa-solid fa-arrow-right"></i>';
+                btnPrimary.href = '/dashboard';
+            }
+        }
+    });
+</script>
+{% endblock %}

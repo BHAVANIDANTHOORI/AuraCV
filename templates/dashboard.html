@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AuraCV{% endblock %}
+
+{% block content %}
+<style>
+/* Dashboard Layout */
+body {
+    background-color: #f8fafc; /* Slightly different background for dashboard */
+}
+
+.dashboard-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 2rem auto;
+    gap: 2rem;
+    padding: 0 1rem;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-light);
+    height: fit-content;
+}
+
+.user-profile-summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gray-light);
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.user-info h4 {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.user-info p {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin: 0;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    color: var(--dark);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.sidebar-nav a:hover, .sidebar-nav a.active {
+    background-color: rgba(79, 70, 229, 0.1);
+    color: var(--primary);
+}
+
+.sidebar-nav a i {
+    width: 20px;
+    text-align: center;
+}
+
+/* Dashboard Main Area */
+.dashboard-main {
+    flex: 1;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    font-size: 2rem;
+}
+
+/* Stats Row */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-light);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.bg-indigo-light { background: rgba(79, 70, 229, 0.1); color: var(--primary); }
+.bg-green-light { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.bg-cyan-light { background: rgba(6, 182, 212, 0.1); color: var(--cyan); }
+
+.stat-info h3 {
+    font-size: 1.8rem;
+    margin-bottom: 0.2rem;
+}
+
+.stat-info p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Resumes Grid */
+.section-heading {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.resumes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.resume-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-light);
+    overflow: hidden;
+    transition: var(--transition);
+    position: relative;
+    box-shadow: var(--shadow-sm);
+}
+
+.resume-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+}
+
+.resume-preview {
+    height: 150px;
+    background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.resume-preview i {
+    font-size: 3rem;
+    color: var(--gray);
+    opacity: 0.5;
+}
+
+.resume-score {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--success);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.resume-details {
+    padding: 1.25rem;
+}
+
+.resume-details h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.resume-details p {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-bottom: 1rem;
+}
+
+.resume-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.resume-actions .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    flex: 1;
+}
+
+/* Create New Card */
+.create-new-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(79, 70, 229, 0.05);
+    border: 2px dashed var(--primary);
+    min-height: 250px;
+    cursor: pointer;
+}
+
+.create-new-card:hover {
+    background: rgba(79, 70, 229, 0.1);
+    transform: translateY(-5px);
+}
+
+.create-new-card i {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.create-new-card span {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* Hide global navbar items we don't need on dashboard */
+.navbar .nav-links a:not(.btn) {
+    display: none;
+}
+.navbar .nav-links .btn-secondary {
+    display: none;
+}
+</style>
+
+<div class="dashboard-container fade-in">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="user-profile-summary">
+            <div class="user-avatar" id="dash-avatar">U</div>
+            <div class="user-info">
+                <h4 id="dash-name">User</h4>
+                <p id="dash-title">Member</p>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="active"><i class="fa-solid fa-layer-group"></i> My Resumes</a>
+            <a href="/cover_letter"><i class="fa-solid fa-envelope-open-text"></i> Cover Letters</a>
+            <a href="/analyzer"><i class="fa-solid fa-magnifying-glass-chart"></i> ATS Matcher</a>
+            <a href="/settings" onclick="showToast('Settings coming soon!', 'info'); return false;"><i class="fa-solid fa-gear"></i> Settings</a>
+            <a href="/" style="color: #EF4444; margin-top: 2rem;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <div style="display: flex; gap: 1rem;">
+                <a href="/cover_letter" class="btn btn-secondary"><i class="fa-solid fa-envelope"></i> New Cover Letter</a>
+                <a href="/builder" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create New Resume</a>
+            </div>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo-light">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>3</h3>
+                    <p>Total Resumes</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon bg-green-light">
+                    <i class="fa-solid fa-check-double"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>85%</h3>
+                    <p>Avg. ATS Score</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon bg-cyan-light">
+                    <i class="fa-solid fa-eye"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>12</h3>
+                    <p>Profile Views</p>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-heading">Recent Resumes</h2>
+        
+        <div class="resumes-grid" id="dashboard-resumes-grid" style="display: none;">
+            <!-- Create New -->
+            <a href="/builder" class="resume-card create-new-card">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Create New Resume</span>
+            </a>
+            
+            <!-- Resumes will be injected here by JS -->
+        </div>
+
+        <!-- Skeleton Loaders -->
+        <div class="resumes-grid" id="skeleton-grid">
+            <div class="resume-card skeleton">
+                <div class="skeleton-block" style="height: 200px; width: 100%; border-radius: var(--radius-md) var(--radius-md) 0 0;"></div>
+                <div style="padding: 1.5rem;">
+                    <div class="skeleton-block" style="height: 20px; width: 70%; margin-bottom: 0.5rem;"></div>
+                    <div class="skeleton-block" style="height: 15px; width: 40%; margin-bottom: 1rem;"></div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <div class="skeleton-block" style="height: 30px; width: 60px;"></div>
+                        <div class="skeleton-block" style="height: 30px; width: 60px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="resume-card skeleton">
+                <div class="skeleton-block" style="height: 200px; width: 100%; border-radius: var(--radius-md) var(--radius-md) 0 0;"></div>
+                <div style="padding: 1.5rem;">
+                    <div class="skeleton-block" style="height: 20px; width: 80%; margin-bottom: 0.5rem;"></div>
+                    <div class="skeleton-block" style="height: 15px; width: 50%; margin-bottom: 1rem;"></div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <div class="skeleton-block" style="height: 30px; width: 60px;"></div>
+                        <div class="skeleton-block" style="height: 30px; width: 60px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" style="display: none; text-align: center; padding: 4rem 2rem; background: var(--white); border-radius: var(--radius-lg); border: 1px dashed var(--gray-light); margin-top: 2rem;">
+            <div style="width: 100px; height: 100px; background: rgba(79, 70, 229, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                <i class="fa-solid fa-file-circle-xmark" style="font-size: 3rem; color: var(--primary);"></i>
+            </div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">No Resumes Yet</h3>
+            <p style="color: var(--gray); margin-bottom: 1.5rem; max-width: 400px; margin-left: auto; margin-right: auto;">You haven't created any resumes. Start building your ATS-friendly resume now!</p>
+            <a href="/builder" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Your First Resume</a>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Adjust navbar for dashboard
+        const primaryBtn = document.querySelector('.navbar .btn-primary');
+        if(primaryBtn) {
+            primaryBtn.innerHTML = '<i class="fa-solid fa-user"></i> My Profile';
+            primaryBtn.href = "/settings";
+        }
+
+        // Load User Info
+        const userStr = localStorage.getItem('auracv_user');
+        if(userStr) {
+            const user = JSON.parse(userStr);
+            document.getElementById('dash-name').innerText = user.name || 'User';
+            document.getElementById('dash-title').innerText = user.title || 'Member';
+            document.getElementById('dash-avatar').innerText = (user.name || 'U').charAt(0).toUpperCase();
+        }
+
+        // Simulate Loading Delay
+        setTimeout(() => {
+            document.getElementById('skeleton-grid').style.display = 'none';
+
+            // Load Resumes
+            const resumesStr = localStorage.getItem('auracv_resumes');
+            let resumes = [];
+            if(resumesStr) {
+                resumes = JSON.parse(resumesStr);
+            }
+
+            // Update Stats
+            document.querySelector('.stat-info h3').innerText = resumes.length; // Total Resumes
+            
+            const avgScore = resumes.length ? Math.round(resumes.reduce((acc, r) => acc + (r.score || 0), 0) / resumes.length) : 0;
+            document.querySelectorAll('.stat-info h3')[1].innerText = avgScore + '%'; // Avg Score
+
+            const grid = document.getElementById('dashboard-resumes-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if(resumes.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                resumes.forEach(r => {
+                    const date = new Date(r.updatedAt).toLocaleDateString();
+                    const color = (r.score || 0) > 80 ? 'var(--success)' : ((r.score || 0) > 60 ? '#F59E0B' : '#EF4444');
+                    const html = `
+                    <div class="resume-card">
+                        <div class="resume-preview">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <div class="resume-score" style="background: ${color}" title="ATS Score">
+                                <i class="fa-solid fa-shield-halved"></i> ${r.score || 0}
+                            </div>
+                        </div>
+                        <div class="resume-details">
+                            <h3>${r.title || 'Untitled Resume'}</h3>
+                            <p>Updated ${date}</p>
+                            <div class="resume-actions">
+                                <a href="/builder" class="btn btn-primary" style="padding: 0.4rem; font-size: 0.8rem;">Edit</a>
+                                <button class="btn btn-secondary" style="padding: 0.4rem; font-size: 0.8rem;" onclick="showToast('Exporting PDF...', 'info')">Export</button>
+                            </div>
+                        </div>
+                    </div>`;
+                    grid.insertAdjacentHTML('beforeend', html);
+                });
+            }
+        }, 800);
+    });
+</script>
+{% endblock %}

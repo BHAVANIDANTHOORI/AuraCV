@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block title %}ATS Analyzer - AuraCV{% endblock %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+
+<style>
+.analyzer-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.analyzer-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.analyzer-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.analyzer-header p {
+    color: var(--gray);
+    font-size: 1.1rem;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.card {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-light);
+}
+
+.card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--gray-light);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 200px;
+}
+
+.btn-analyze {
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+/* Drag & Drop */
+.drop-zone {
+    border: 2px dashed var(--primary);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    text-align: center;
+    background: rgba(79, 70, 229, 0.05);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 1rem;
+}
+
+.drop-zone.dragover {
+    background: rgba(79, 70, 229, 0.15);
+    border-color: var(--primary-hover);
+}
+
+.drop-zone i {
+    font-size: 3rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.drop-zone p {
+    color: var(--gray);
+    margin: 0;
+}
+
+/* Results Area */
+.results-area {
+    display: none; /* Shown after analysis */
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--primary);
+}
+
+.score-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin-bottom: 2rem;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(var(--success) 0deg, var(--gray-light) 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 1rem;
+    transition: background 1s ease-out;
+}
+
+.score-inner {
+    width: 120px;
+    height: 120px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.score-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1;
+}
+
+.score-label {
+    font-size: 0.9rem;
+    color: var(--gray);
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.insight-card {
+    background: var(--light);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--primary);
+}
+
+.insight-card.missing { border-left-color: #EF4444; }
+.insight-card.good { border-left-color: var(--success); }
+
+.insight-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+.keyword-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--primary);
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.keyword-badge.missing {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+}
+</style>
+
+<div class="analyzer-container fade-in">
+    <a href="javascript:history.back()" class="btn btn-secondary" style="margin-bottom: 2rem; padding: 0.5rem 1rem;"><i class="fa-solid fa-arrow-left"></i> Go Back</a>
+    <div class="analyzer-header">
+        <h1>ATS & Job Match Analyzer</h1>
+        <p>See how well your resume matches the job description and beat the bots.</p>
+    </div>
+
+    <div class="grid-container" id="input-section">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-lines" style="color: var(--primary)"></i> Your Resume</h2>
+            
+            <div class="drop-zone" id="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p><strong>Drag & Drop your Resume PDF here</strong><br>or click to browse</p>
+                <input type="file" id="file-upload" accept="application/pdf" style="display: none;">
+            </div>
+            
+            <p style="text-align: center; color: var(--gray); margin: 1rem 0;">OR</p>
+            
+            <div class="form-group">
+                <label>Paste Resume Text</label>
+                <textarea class="form-control" id="resume-text" placeholder="Paste your resume content here..."></textarea>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fa-solid fa-briefcase" style="color: var(--secondary)"></i> Job Description</h2>
+            <div class="form-group">
+                <label>Target Job Title</label>
+                <input type="text" class="form-control" id="job-title" placeholder="e.g. Senior Frontend Engineer">
+            </div>
+            <div class="form-group">
+                <label>Paste Job Description</label>
+                <textarea class="form-control" id="jd-text" placeholder="Paste the job requirements here..."></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <button class="btn btn-primary btn-analyze" id="analyze-btn" onclick="runAnalysis()">
+        <i class="fa-solid fa-bolt"></i> Analyze Match
+    </button>
+
+    <div class="results-area" id="results-area">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Analysis Results</h2>
+        
+        <div class="score-container">
+            <div class="score-circle" id="score-circle">
+                <div class="score-inner">
+                    <div class="score-value" id="score-text">0</div>
+                    <div class="score-label">Match Score</div>
+                </div>
+            </div>
+            <h3 id="score-message">Good Match!</h3>
+        </div>
+
+        <div class="insights-grid">
+            <div class="insight-card good">
+                <h3><i class="fa-solid fa-circle-check" style="color: var(--success)"></i> Matched Skills</h3>
+                <div id="matched-skills">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            
+            <div class="insight-card missing">
+                <h3><i class="fa-solid fa-circle-xmark" style="color: #EF4444"></i> Missing Keywords</h3>
+                <div id="missing-skills">
+                    <!-- Populated by JS -->
+                </div>
+                <p style="font-size: 0.85rem; color: var(--gray); margin-top: 1rem;">Consider adding these keywords to your resume to improve your ATS score.</p>
+            </div>
+            
+            <div class="insight-card" style="grid-column: span 2;">
+                <h3><i class="fa-solid fa-robot" style="color: var(--primary)"></i> AI Feedback</h3>
+                <p>Your resume highlights strong technical skills, but lacks emphasis on leadership which is frequently mentioned in the job description. Consider modifying your Google Experience bullet points to mention "Led a team" or "Mentored".</p>
+                <div style="margin-top: 1rem;">
+                    <a href="/builder" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Edit Resume Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Configure PDF.js worker
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+// Drag and drop logic
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-upload');
+const resumeTextArea = document.getElementById('resume-text');
+
+dropZone.addEventListener('click', () => fileInput.click());
+
+dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+});
+
+dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragover');
+});
+
+dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) {
+        handleFile(e.dataTransfer.files[0]);
+    }
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+        handleFile(e.target.files[0]);
+    }
+});
+
+async function handleFile(file) {
+    if (file.type !== 'application/pdf') {
+        showToast('Please upload a PDF file.', 'error');
+        return;
+    }
+    
+    dropZone.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><p>Extracting text...</p>';
+    
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+        let text = '';
+        
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            text += strings.join(' ') + '\n';
+        }
+        
+        resumeTextArea.value = text;
+        dropZone.innerHTML = '<i class="fa-solid fa-file-pdf"></i><p><strong>' + file.name + '</strong> loaded successfully!</p>';
+        showToast('PDF text extracted!', 'success');
+    } catch (err) {
+        console.error(err);
+        showToast('Failed to extract text from PDF.', 'error');
+        dropZone.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><p><strong>Drag & Drop your Resume PDF here</strong><br>or click to browse</p>';
+    }
+}
+
+function runAnalysis() {
+    const btn = document.getElementById('analyze-btn');
+    const resumeText = resumeTextArea.value.trim();
+    const jdText = document.getElementById('jd-text').value.trim();
+    
+    if(!resumeText || !jdText) {
+        showToast('Please provide both Resume and Job Description.', 'error');
+        return;
+    }
+    
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+    btn.disabled = true;
+
+    // Simulate API call to AI service
+    setTimeout(() => {
+        document.getElementById('input-section').style.display = 'none';
+        btn.style.display = 'none';
+        document.getElementById('results-area').style.display = 'block';
+        
+        // Save score to local storage for dashboard
+        const resumesStr = localStorage.getItem('auracv_resumes');
+        if(resumesStr) {
+            let resumes = JSON.parse(resumesStr);
+            if(resumes.length > 0) {
+                resumes[0].score = 88; // Give it a real updated score
+                localStorage.setItem('auracv_resumes', JSON.stringify(resumes));
+            }
+        }
+        
+        // Animate Score
+        const targetScore = 88;
+        animateValue("score-text", 0, targetScore, 1500);
+        
+        setTimeout(() => {
+            const degrees = (targetScore / 100) * 360;
+            document.getElementById('score-circle').style.background = `conic-gradient(var(--success) ${degrees}deg, var(--gray-light) 0deg)`;
+        }, 100);
+
+        // Populate Skills
+        document.getElementById('matched-skills').innerHTML = `
+            <span class="keyword-badge">JavaScript</span>
+            <span class="keyword-badge">React</span>
+            <span class="keyword-badge">Python</span>
+            <span class="keyword-badge">API Design</span>
+        `;
+        
+        document.getElementById('missing-skills').innerHTML = `
+            <span class="keyword-badge missing">GraphQL</span>
+            <span class="keyword-badge missing">Team Leadership</span>
+            <span class="keyword-badge missing">CI/CD</span>
+        `;
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    }, 2000);
+}
+
+function animateValue(id, start, end, duration) {
+    let startTimestamp = null;
+    const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const obj = document.getElementById(id);
+        obj.innerHTML = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        }
+    };
+    window.requestAnimationFrame(step);
+}
+</script>
+{% endblock %}

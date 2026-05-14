@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - AuraCV{% endblock %}
+
+{% block content %}
+<style>
+.dashboard-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 2rem auto;
+    gap: 2rem;
+    padding: 0 1rem;
+}
+.sidebar {
+    width: 250px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-light);
+    height: fit-content;
+}
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    color: var(--dark);
+    font-weight: 500;
+    transition: var(--transition);
+}
+.sidebar-nav a:hover, .sidebar-nav a.active {
+    background-color: rgba(79, 70, 229, 0.1);
+    color: var(--primary);
+}
+
+.dashboard-main { flex: 1; }
+.card {
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-light);
+    margin-bottom: 2rem;
+}
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.form-control { width: 100%; padding: 0.75rem; border: 1px solid var(--gray-light); background: var(--white); color: var(--dark); border-radius: var(--radius-md); font-family: inherit; font-size: 1rem; transition: var(--transition); }
+.form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1); }
+
+/* Settings Tabs */
+.settings-tabs { display: flex; gap: 1rem; border-bottom: 1px solid var(--gray-light); margin-bottom: 2rem; }
+.settings-tab { padding: 0.75rem 1rem; border-bottom: 2px solid transparent; color: var(--gray); font-weight: 500; cursor: pointer; transition: var(--transition); }
+.settings-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.settings-tab:hover:not(.active) { color: var(--dark); }
+
+.settings-section { display: none; animation: fadeIn 0.3s ease; }
+.settings-section.active { display: block; }
+
+/* Toggle Switch */
+.toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--gray-light); transition: .4s; border-radius: 34px; }
+.toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .toggle-slider { background-color: var(--primary); }
+input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--gray-light); }
+.setting-row:last-child { border-bottom: none; }
+.setting-info h4 { margin-bottom: 0.25rem; font-size: 1.1rem; }
+.setting-info p { color: var(--gray); font-size: 0.9rem; }
+</style>
+
+<div class="dashboard-container fade-in">
+    <aside class="sidebar">
+        <nav class="sidebar-nav">
+            <a href="/dashboard"><i class="fa-solid fa-layer-group"></i> My Resumes</a>
+            <a href="/cover_letter"><i class="fa-solid fa-envelope-open-text"></i> Cover Letters</a>
+            <a href="/analyzer"><i class="fa-solid fa-magnifying-glass-chart"></i> ATS Matcher</a>
+            <a href="/templates_gallery"><i class="fa-solid fa-border-all"></i> Templates</a>
+            <a href="/settings" class="active"><i class="fa-solid fa-gear"></i> App Settings</a>
+            <a href="#" onclick="logout(); return false;" style="color: #EF4444; margin-top: 2rem;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
+        </nav>
+    </aside>
+    
+    <main class="dashboard-main">
+        <a href="javascript:history.back()" class="btn btn-secondary" style="margin-bottom: 2rem; padding: 0.5rem 1rem;"><i class="fa-solid fa-arrow-left"></i> Go Back</a>
+        
+        <div class="card">
+            <h2 style="margin-bottom: 1.5rem;">Settings</h2>
+            
+            <div class="settings-tabs">
+                <div class="settings-tab active" onclick="switchTab('profile')">Profile</div>
+                <div class="settings-tab" onclick="switchTab('appearance')">Appearance</div>
+                <div class="settings-tab" onclick="switchTab('notifications')">Notifications</div>
+                <div class="settings-tab" onclick="switchTab('ai-prefs')">AI Preferences</div>
+            </div>
+            
+            <!-- Profile Section -->
+            <div id="section-profile" class="settings-section active">
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control" id="profile-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" class="form-control" id="profile-email">
+                    </div>
+                    <div class="form-group">
+                        <label>Job Title</label>
+                        <input type="text" class="form-control" id="profile-title" placeholder="e.g. Senior Software Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Industry</label>
+                        <select class="form-control" id="profile-industry">
+                            <option>Technology / Software</option>
+                            <option>Finance / Banking</option>
+                            <option>Healthcare</option>
+                            <option>Education</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="saveSettings()"><i class="fa-solid fa-save"></i> Save Profile</button>
+                </form>
+            </div>
+            
+            <!-- Appearance Section -->
+            <div id="section-appearance" class="settings-section">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Dark Mode</h4>
+                        <p>Switch between light and dark themes for the application interface.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="theme-toggle" onchange="toggleTheme(this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Accent Color</h4>
+                        <p>Choose your preferred primary color for buttons and highlights.</p>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button style="width: 30px; height: 30px; border-radius: 50%; background: #4F46E5; border: 2px solid var(--dark); cursor: pointer;"></button>
+                        <button style="width: 30px; height: 30px; border-radius: 50%; background: #10B981; border: none; cursor: pointer;"></button>
+                        <button style="width: 30px; height: 30px; border-radius: 50%; background: #EC4899; border: none; cursor: pointer;"></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Notifications Section -->
+            <div id="section-notifications" class="settings-section">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Email Notifications</h4>
+                        <p>Receive updates about new templates and features.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>ATS Score Alerts</h4>
+                        <p>Get notified when we analyze your resume match percentage.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- AI Preferences Section -->
+            <div id="section-ai-prefs" class="settings-section">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>AI Tone</h4>
+                        <p>Select the default writing style the AI should use for your summaries and bullet points.</p>
+                    </div>
+                    <select class="form-control" style="width: auto;">
+                        <option>Professional & Formal</option>
+                        <option>Modern & Direct</option>
+                        <option>Creative & Engaging</option>
+                    </select>
+                </div>
+                
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h4>Auto-Suggest Keywords</h4>
+                        <p>Automatically suggest ATS keywords while you type in the builder.</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Load Profile
+    const userStr = localStorage.getItem('auracv_user');
+    if(!userStr) {
+        window.location.href = '/login';
+        return;
+    }
+    const user = JSON.parse(userStr);
+    document.getElementById('profile-name').value = user.name || '';
+    document.getElementById('profile-email').value = user.email || '';
+    document.getElementById('profile-title').value = user.title || '';
+    
+    // Load Theme State
+    const theme = localStorage.getItem('auracv_theme');
+    if(theme === 'dark') {
+        document.getElementById('theme-toggle').checked = true;
+    }
+});
+
+function switchTab(tabId) {
+    document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById('section-' + tabId).classList.add('active');
+}
+
+function saveSettings() {
+    const userStr = localStorage.getItem('auracv_user');
+    if(userStr) {
+        const user = JSON.parse(userStr);
+        user.name = document.getElementById('profile-name').value;
+        user.email = document.getElementById('profile-email').value;
+        user.title = document.getElementById('profile-title').value;
+        localStorage.setItem('auracv_user', JSON.stringify(user));
+        if(typeof showToast === 'function') {
+            showToast('Profile settings saved successfully!', 'success');
+        } else {
+            alert("Settings saved!");
+        }
+    }
+}
+
+function toggleTheme(checkbox) {
+    if(checkbox.checked) {
+        document.body.classList.add('dark-theme');
+        localStorage.setItem('auracv_theme', 'dark');
+    } else {
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('auracv_theme', 'light');
+    }
+}
+</script>
+{% endblock %}
